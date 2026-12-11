@@ -459,7 +459,7 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v21</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v22</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
@@ -813,14 +813,39 @@ function acPick(i){
   t.value=p.place_name;t.dataset.pick=p.place_name;t.dataset.addr=p.road_address_name||p.address_name||'';
   acClose();plcUpdate(t);t.focus();
 }
-function acSearch(t,q){
+const acNorm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+// 마지막 글자는 아직 치는 중일 수 있어서(리→릿) 받침 없는 글자면 초성·중성만 맞아도 통과
+function acHas(name,q){
+  name=acNorm(name);q=acNorm(q);if(!q)return true;if(name.includes(q))return true;
+  const last=q.charCodeAt(q.length-1)-0xAC00;if(last<0||last>11171||last%28!==0)return false;
+  const head=q.slice(0,-1),base=Math.floor(last/28);
+  for(let i=name.indexOf(head);i>=0;i=name.indexOf(head,i+1)){
+    const c=name.charCodeAt(i+head.length)-0xAC00;if(c>=0&&c<=11171&&Math.floor(c/28)===base)return true;
+  }
+  return false;
+}
+const acKeep=(list,q)=>list.filter(p=>acHas(p.place_name,q));
+let acLast={q:'',items:[]};
+function acShow(t,items){AC.input=t;AC.items=items.slice(0,6);AC.idx=-1;acRender()}
+function acSearch(t,raw){
+  // 아직 조합 중인 자음·모음(ㅂ, ㅡ 등)은 빼고 검색
+  const q=raw.replace(/[\u3131-\u318E]+$/,'').trim();
+  if(!q){acClose();return}
   const my=++AC.seq;
+  // 앞서 받은 결과 중 지금 글자로 시작·포함하는 곳은 바로 보여 주기
+  if(acLast.q&&acNorm(q).startsWith(acNorm(acLast.q))){const k=acKeep(acLast.items,q);if(k.length)acShow(t,k)}
   kakaoPS().then(ps=>{
-    ps.keywordSearch(q,(data,status)=>{
+    const S_OK=kakao.maps.services.Status.OK;
+    const run=(query,tries)=>ps.keywordSearch(query,(data,status)=>{
       if(my!==AC.seq||document.activeElement!==t)return;
-      if(status!==kakao.maps.services.Status.OK||!data||!data.length){acClose();return}
-      AC.input=t;AC.items=data.slice(0,6);AC.idx=-1;acRender();
-    },{size:6});
+      const ok=status===S_OK&&data&&data.length;
+      // 카카오 검색은 '단어' 단위라 반쯤 친 이름(어텀브)은 못 찾을 때가 있어요 → 한 글자 줄여 다시 찾고, 지금 글자가 들어간 곳만 남김
+      const list=ok?(query===q?data:acKeep(data,q)):[];
+      if(list.length){acLast={q,items:data};acShow(t,list);return}
+      if(tries>0&&query.length>2){run(query.slice(0,-1),tries-1);return}
+      if(!(acLast.q&&acKeep(acLast.items,q).length))acClose();
+    },{size:15});
+    run(q,2);
   }).catch(()=>{});
 }
 document.addEventListener('input',e=>{
