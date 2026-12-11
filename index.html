@@ -140,6 +140,37 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+/* 오늘 한눈에 */
+.glance{margin:16px 0 2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px 12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.tdh{display:flex;align-items:center;gap:6px}
+.tdt{flex:1;border:0;background:transparent;text-align:start;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding:4px 0;min-height:44px;color:var(--ink)}
+.tdt b{font-size:21px}
+.tdt span{color:var(--mute);font-size:15px}
+.tdt em{font-style:normal;color:var(--sun);font-weight:700;font-size:14px}
+.fold svg{transition:transform .2s}
+.fold.on svg{transform:rotate(-90deg)}
+.tdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.glance h3{font-size:14px;color:var(--mute);font-weight:500;margin:6px 0 2px;display:flex;gap:8px;align-items:baseline}
+.glance h3 small{font-size:13px;color:var(--acct);font-weight:700}
+.tr{display:flex;align-items:center;gap:8px;min-height:38px;width:100%;border:0;background:transparent;padding:0;text-align:start;font-size:15px;color:var(--ink)}
+button.tr{border-radius:8px}button.tr:hover{background:var(--soft)}
+.tr .t{color:var(--acct);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;min-width:40px}
+.tr .t.r{min-width:0;margin-inline-start:auto}
+.tr .dot{margin:0;flex:none}
+.tr .x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .x.pr{font-weight:700}
+.tr .p{color:var(--mute);font-size:13px}
+.tck{width:32px;height:38px;border:0;background:transparent;display:grid;place-items:center;padding:0;flex:none;margin-inline-start:-4px}
+.tck span{width:22px;height:22px;border:2px solid var(--mute);border-radius:7px;transition:background .15s}
+.tck:hover span{background:var(--soft);border-color:var(--acct)}
+.tbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 4px}
+.tbar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.tmore{border:0;background:transparent;color:var(--acct);font-size:14px;font-weight:500;padding:6px 0;min-height:32px}
+.dd{font-size:12px;font-weight:700;color:var(--acct);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap;min-width:42px;text-align:center}
+.tdu{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
+.sum{color:var(--mute);font-size:14px;padding:0 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnone{color:var(--mute);font-size:14px;padding:8px 0}
+@media(max-width:560px){.tdg{grid-template-columns:minmax(0,1fr)}.glance{padding:6px 12px 10px}}
 .plc{grid-column:1/-1;width:100%;border-radius:14px}
 .opt>svg,.plink svg,.apl svg{width:16px;height:16px;flex:none;color:var(--acct)}
 .add .plc input[type=text]{flex:1;border:0;border-radius:0;background:transparent;font-size:16px;height:40px;min-width:0;padding:0}
@@ -269,6 +300,7 @@ form.pick .go{height:44px}
 <main class="wrap">
   <!-- 월 달력 화면 -->
   <section id="vMonth" class="view">
+    <div class="glance" id="todayCard"></div>
     <div class="dow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
     <div class="grid" id="grid"></div>
     <div class="legend" id="legend"></div>
@@ -362,7 +394,7 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v14</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v15</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
@@ -444,6 +476,7 @@ function render(){
 }
 
 function renderMonth(){
+  renderToday();
   const f=parse(ym),y=f.getFullYear(),m=f.getMonth(),tk=todayK();
   $('mNum').textContent=m+1;$('mYear').textContent=y+'년';
   const days=new Date(y,m+1,0).getDate(),lead=f.getDay(),rows=Math.ceil((lead+days)/7);
@@ -669,6 +702,42 @@ for(const w of document.querySelectorAll('.tp')){
   h.addEventListener('change',sync);m.addEventListener('change',sync);
 }
 function resetTime(id){const w=document.querySelector('.tp[data-for="'+id+'"]');w.querySelector('.th').value='';w.querySelector('.tmn').value='00';w.querySelector('.tmn').disabled=true;$(id).value=''}
+
+/* 오늘 한눈에 */
+const FK='dailybear-fold';
+let fold=false;try{fold=localStorage.getItem(FK)==='1'}catch(e){}
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function renderToday(){
+  const tk=todayK(),d=parse(tk),hn=holOf(tk);
+  const ev=eventsFor(tk),items=itemsFor(tk),done=items.filter(x=>x.done).length,left=items.filter(x=>!x.done);
+  const up=S.events.filter(e=>e.date>tk).sort((a,b)=>a.date.localeCompare(b.date)||byTime(a,b)).slice(0,3);
+  let h='<div class="tdh"><button class="tdt" data-go="'+tk+'" aria-label="오늘 화면 열기"><b>오늘</b><span>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일</span>'+(hn?'<em>'+esc(hn)+'</em>':'')+'</button>'
+    +'<button class="ic fold'+(fold?' on':'')+'" id="foldBtn" aria-label="'+(fold?'펼치기':'접기')+'" aria-expanded="'+(!fold)+'">'+CHEV+'</button></div>';
+  if(fold){
+    h+='<div class="sum">일정 '+ev.length+'개 · 할 일 '+done+'/'+items.length+' 완료'+(up[0]?' · 다음: '+esc(up[0].text):'')+'</div>';
+  }else{
+    const evH=ev.length?ev.map(e=>'<button class="tr c'+cOf(e)+'" data-go="'+tk+'"><span class="t">'+esc(e.time||'종일')+'</span><i class="dot"></i><span class="x">'+esc(e.text)+(e.place?' <span class="p">· '+esc(e.place)+'</span>':'')+'</span></button>').join(''):'<div class="tnone">오늘은 일정이 없어요</div>';
+    const tdH=items.length?(left.slice(0,4).map(x=>'<div class="tr"><button class="tck" data-tt="'+x.kind+':'+esc(x.id)+'" aria-label="완료 체크: '+esc(x.text)+'"><span></span></button><span class="x'+(x.pri?' pr':'')+'">'+esc(x.text)+'</span>'+(x.time?'<span class="t r">'+esc(x.time)+'</span>':'')+'</div>').join('')
+      +(left.length>4?'<button class="tmore" data-go="'+tk+'">+'+(left.length-4)+'개 더 보기</button>':'')
+      +(left.length===0?'<div class="tnone">오늘 할 일을 모두 끝냈어요</div>':'')):'<div class="tnone">오늘 할 일이 없어요</div>';
+    const upH=up.length?up.map(e=>{const ed=parse(e.date),n=Math.round((ed-d)/864e5);return '<button class="tr c'+cOf(e)+'" data-go="'+esc(e.date)+'"><span class="dd">D-'+n+'</span><span class="t">'+(ed.getMonth()+1)+'/'+ed.getDate()+' '+WD[ed.getDay()]+'</span><i class="dot"></i><span class="x">'+esc(e.text)+'</span></button>'}).join(''):'<div class="tnone">앞으로 잡힌 일정이 없어요</div>';
+    h+='<div class="tdg"><section><h3>오늘 일정</h3>'+evH+'</section><section><h3>할 일 <small>'+done+' / '+items.length+' 완료</small></h3><div class="tbar"><i style="width:'+(items.length?done/items.length*100:0)+'%"></i></div>'+tdH+'</section></div>'
+      +'<section class="tdu"><h3>다가오는 일정</h3>'+upH+'</section>';
+  }
+  $('todayCard').innerHTML=h;
+}
+$('todayCard').addEventListener('click',ev=>{
+  if(ev.target.closest('#foldBtn')){fold=!fold;try{localStorage.setItem(FK,fold?'1':'0')}catch(e){}renderToday();return}
+  const t=ev.target.closest('[data-tt]');
+  if(t){
+    const tk=todayK(),[kind,id]=[t.dataset.tt.slice(0,1),t.dataset.tt.slice(2)];
+    if(kind==='r'){S.rdone[tk+'|'+id]=1}else{const o=S.tasks.find(x=>x.id===id);if(o)o.done=true}
+    save();render();
+    toast('할 일을 완료했어요',()=>{if(kind==='r')delete S.rdone[tk+'|'+id];else{const o=S.tasks.find(x=>x.id===id);if(o)o.done=false}save();render()});
+    return;
+  }
+  const g=ev.target.closest('[data-go]');if(g)openDay(g.dataset.go);
+});
 
 /* 분류 색 */
 function pickC(id){const r=document.querySelector('#'+id+' input:checked');return r?+r.value:S.lastC}
