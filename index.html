@@ -140,6 +140,14 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+.plc{grid-column:1/-1;width:100%;border-radius:14px}
+.plc svg,.plink svg,.apl svg{width:16px;height:16px;flex:none;color:var(--acct)}
+.add .plc input[type=text]{flex:1;border:0;border-radius:0;background:transparent;font-size:16px;height:40px;min-width:0;padding:0}
+.plink{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:14px;color:var(--mute);text-decoration:none;width:fit-content;max-width:100%}
+.plink:hover{color:var(--acct);text-decoration:underline}
+.apl{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute);margin-top:1px}
+.apl svg{width:13px;height:13px}
+.edpl{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px;margin-top:6px}
 .cell.hol .n{color:var(--sun)}
 .cell.today.hol .n{color:var(--onacc)}
 .hn{font-size:13px;line-height:1.2;color:var(--sun);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-start:3px}
@@ -274,6 +282,7 @@ form.pick .go{height:44px}
         <label class="opt">날짜 <input type="date" id="mDate" aria-label="날짜"></label>
         <span class="opt tp" data-for="mTime">시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="mTime"></span>
       </div>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="mCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -289,6 +298,7 @@ form.pick .go{height:44px}
       <input type="text" id="dEvTxt" placeholder="이 날의 일정 추가 (예: 친구 약속)" aria-label="일정 이름" maxlength="120">
       <button class="go red" type="submit">저장</button>
       <div class="opts"><span class="opt tp" data-for="dEvTime">시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="dEvTime"></span></div>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="dCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -398,6 +408,7 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const MEMOICON='<svg class="mm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/></svg>';
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 const SMALLCHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* 대한민국 공휴일 (관공서 공휴일 기준, 우주항공청 월력요항) */
@@ -458,7 +469,7 @@ function renderMonth(){
     hrows.push({h:hn,start:dd,end:dd,k});
   }
   const items=[...hrows.map(r=>({k:r.k,o:0,html:'<li><button data-k="'+r.k+'" class="hrow"><span class="ad">'+(r.start===r.end?r.start+'일<small>'+WD[parse(r.k).getDay()]+'</small>':r.start+'–'+r.end+'일')+'</span><span class="at"></span><span class="ax hx">'+r.h+'</span></button></li>'})),
-    ...list.map(e=>{const d=parse(e.date);return{k:e.date,o:1,html:'<li><button data-k="'+esc(e.date)+'"><span class="ad">'+d.getDate()+'일<small>'+WD[d.getDay()]+'</small></span><span class="at">'+esc(e.time||'')+'</span><span class="ax c'+cOf(e)+'"><i class="dot"></i>'+esc(e.text)+'</span></button></li>'}})];
+    ...list.map(e=>{const d=parse(e.date);return{k:e.date,o:1,html:'<li><button data-k="'+esc(e.date)+'"><span class="ad">'+d.getDate()+'일<small>'+WD[d.getDay()]+'</small></span><span class="at">'+esc(e.time||'')+'</span><span class="ax c'+cOf(e)+'"><i class="dot"></i>'+esc(e.text)+(e.place?'<small class="apl">'+PIN+esc(e.place)+'</small>':'')+'</span></button></li>'}})];
   items.sort((a,b)=>a.k.localeCompare(b.k)||a.o-b.o);
   $('agenda').innerHTML=items.length?items.map(x=>x.html).join(''):'<li class="none">이 달에 저장한 일정이 없어요. 위에서 날짜와 일정을 저장해 보세요.</li>';
 }
@@ -469,7 +480,9 @@ function itemRow(x,isEv){
   const acts='<div class="acts"><button class="ic" data-a="edit" aria-label="수정">'+PEN+'</button><button class="ic" data-a="del" aria-label="삭제">'+DEL+'</button></div>';
   if(isEv){
     const c=cOf(x);
-    const eb=editing===id?body+'<div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'');
+    const pl=typeof x.place==='string'?x.place:'';
+    const plHtml=pl?'<a class="plink" href="https://map.naver.com/p/search/'+encodeURIComponent(pl)+'" target="_blank" rel="noopener">'+PIN+esc(pl)+'</a>':'';
+    const eb=editing===id?body+'<input id="edpl" class="edpl" value="'+esc(pl)+'" maxlength="80" placeholder="장소 (선택)" aria-label="장소 수정"><div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'')+plHtml;
     return '<li class="it ev c'+c+'" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+eb+'</div>'+acts+'</li>';
   }
   if(false)return '<li class="it ev" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
@@ -507,7 +520,9 @@ function toast(msg,fn){
 function commitEdit(){
   const e=$('edin');if(!e||!editing)return;
   const{obj}=find(editing),v=e.value.trim();
-  if(obj&&v)obj.text=v;editing=null;save();render();
+  if(obj&&v)obj.text=v;
+  const p=$('edpl');if(obj&&p)obj.place=p.value.trim();
+  editing=null;save();render();
 }
 function openDay(k){sel=k;ym=monthOf(k);editing=null;view='day';render();scrollTo(0,0)}
 function openMonth(){view='month';ym=monthOf(sel);editing=null;render()}
@@ -561,8 +576,8 @@ $('evAddM').addEventListener('submit',ev=>{
   const text=$('mTxt').value.trim(),date=$('mDate').value;
   if(!text){$('mTxt').focus();return}if(!date){$('mDate').focus();return}
   const c=pickC('mCps');S.lastC=c;
-  S.events.push({id:uid(),date,text,time:$('mTime').value||'',c,created:Date.now()});renderPickers();
-  $('mTxt').value='';resetTime('mTime');save();
+  S.events.push({id:uid(),date,text,time:$('mTime').value||'',place:$('mPlace').value.trim(),c,created:Date.now()});renderPickers();
+  $('mTxt').value='';$('mPlace').value='';resetTime('mTime');save();
   if(monthOf(date)!==ym){ym=monthOf(date);formYm=ym;$('mDate').value=date}
   render();const d=parse(date);toast((d.getMonth()+1)+'월 '+d.getDate()+'일에 저장했어요');
 });
@@ -570,8 +585,8 @@ $('evAddD').addEventListener('submit',ev=>{
   ev.preventDefault();
   const text=$('dEvTxt').value.trim();if(!text){$('dEvTxt').focus();return}
   const c=pickC('dCps');S.lastC=c;
-  S.events.push({id:uid(),date:sel,text,time:$('dEvTime').value||'',c,created:Date.now()});renderPickers();
-  $('dEvTxt').value='';resetTime('dEvTime');save();render();
+  S.events.push({id:uid(),date:sel,text,time:$('dEvTime').value||'',place:$('dPlace').value.trim(),c,created:Date.now()});renderPickers();
+  $('dEvTxt').value='';$('dPlace').value='';resetTime('dEvTime');save();render();
 });
 /* 할 일 추가 */
 $('add').addEventListener('submit',ev=>{
@@ -590,6 +605,7 @@ function onListClick(ev){
   const a=b.dataset.a;
   if(a==='col'){
     const e=$('edin');if(e&&e.value.trim())obj.text=e.value.trim();
+    const p=$('edpl');if(p)obj.place=p.value.trim();
     obj.c=+b.dataset.c;S.lastC=obj.c;save();render();renderPickers();return;
   }
   if(a==='tog'){
@@ -610,11 +626,11 @@ function onListClick(ev){
 for(const L of [$('list'),$('evList')]){
   L.addEventListener('click',onListClick);
   L.addEventListener('keydown',ev=>{
-    if(ev.target.id!=='edin')return;
+    if(ev.target.id!=='edin'&&ev.target.id!=='edpl')return;
     if(ev.key==='Enter'){ev.preventDefault();commitEdit()}
     if(ev.key==='Escape'){ev.stopPropagation();editing=null;render()}
   });
-  L.addEventListener('focusout',ev=>{if(ev.target.id==='edin')setTimeout(()=>{if(editing&&document.activeElement?.id!=='edin')commitEdit()},120)});
+  L.addEventListener('focusout',ev=>{if(ev.target.id==='edin'||ev.target.id==='edpl')setTimeout(()=>{const a=document.activeElement?.id;if(editing&&a!=='edin'&&a!=='edpl')commitEdit()},120)});
 }
 
 /* 이동 */
