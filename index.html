@@ -170,7 +170,7 @@ button.tr{border-radius:8px}button.tr:hover{background:var(--soft)}
 .tdu{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
 .sum{color:var(--mute);font-size:14px;padding:0 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tnone{color:var(--mute);font-size:14px;padding:8px 0}
-@media(max-width:560px){.tdg{grid-template-columns:minmax(0,1fr)}.glance{padding:6px 12px 10px}}
+
 .plc{grid-column:1/-1;width:100%;border-radius:14px}
 .opt>svg,.plink svg,.apl svg{width:16px;height:16px;flex:none;color:var(--acct)}
 .add .plc input[type=text]{flex:1;border:0;border-radius:0;background:transparent;font-size:16px;height:40px;min-width:0;padding:0}
@@ -250,14 +250,41 @@ form.pick .go{height:44px}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:560px){
-  .cell{min-height:78px;padding:3px 2px}
-  .n{font-size:14px;width:26px;height:26px}
+  .cell{min-height:0;height:62px;padding:2px 2px;gap:1px}
+  .n{font-size:14px;width:22px;height:22px}
+  .cmore{position:absolute;top:4px;right:3px;font-size:11px;font-weight:700;color:var(--mute)}
+  .cell .mm{top:auto;bottom:3px;right:3px;width:12px;height:12px}
+  .td{font-size:12px}.td svg{width:11px;height:11px}
+  .dow{padding:8px 0 4px}
+  /* 머리 한 줄로 */
+  .head .rings{display:none}
+  .head>.wrap{padding-top:8px}
+  #hMonth .brand{margin:0;font-size:13px}
+  #hMonth .top{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:2px 0 10px;align-items:center}
+  #hMonth .dnum{font-size:46px;letter-spacing:-.03em}
+  #hMonth .meta{padding:0}#hMonth .meta b{font-size:17px}#hMonth .meta span{font-size:13px}
+  #hMonth .nav{grid-column:auto;padding:0;gap:4px}
+  #hMonth .nb{min-width:40px;height:40px;padding:0 9px;border-radius:11px}
+  /* 오늘 카드 두 칸 */
+  .glance{margin:10px 0 0;padding:4px 10px 8px;border-radius:16px}
+  .tdh .tdt{min-height:38px}.tdt b{font-size:18px}.tdt span{font-size:14px}
+  .tdg{gap:0 12px}
+  .glance h3{margin:2px 0 0;font-size:13px}
+  .tr{min-height:30px;font-size:14px;gap:6px}
+  .tr .t{min-width:0;font-size:13px}
+  .tr .p,.tr .t.r{display:none}
+  .tck{width:26px;height:30px}.tck span{width:19px;height:19px;border-radius:6px}
+  .tbar{margin:3px 0 1px;height:5px}
+  .tmore{min-height:26px;padding:2px 0;font-size:13px}
+  .tnone{font-size:13px;padding:6px 0}
+  .tabs button{min-height:54px}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   .evs em{padding:0 3px;border-radius:4px}
   .td span{display:none}
   .agenda button{grid-template-columns:70px 50px minmax(0,1fr)}
 }
 @media(max-width:420px){
-  .top{grid-template-columns:auto minmax(0,1fr)}.nav{grid-column:1/-1}
+  #hDay .top{grid-template-columns:auto minmax(0,1fr)}#hDay .nav{grid-column:1/-1}
   .it{grid-template-columns:44px 48px minmax(0,1fr) auto}.ev{grid-template-columns:12px 56px minmax(0,1fr) auto}
   .ic{width:40px}
 }
@@ -394,7 +421,7 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v15</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v16</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
@@ -441,6 +468,7 @@ const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const MEMOICON='<svg class="mm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/></svg>';
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+const isCompact=()=>matchMedia('(max-width:560px)').matches;
 const SMALLCHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* 대한민국 공휴일 (관공서 공휴일 기준, 우주항공청 월력요항) */
@@ -485,9 +513,11 @@ function renderMonth(){
     const k=shift(start,i),d=parse(k),ev=eventsFor(k).filter(e=>!S.hide.includes(cOf(e))),it=itemsFor(k),dn=it.filter(x=>x.done).length;
     const hn=holOf(k);
     const cls=['cell',d.getMonth()!==m?'out':'',k===tk?'today':'',d.getDay()===0?'sun':'',d.getDay()===6?'sat':'',hn?'hol':''].join(' ');
-    const chips=ev.slice(0,2).map(e=>'<em class="c'+cOf(e)+'">'+esc(e.text)+'</em>').join('')+(ev.length>2?'<span class="more">+'+(ev.length-2)+'</span>':'');
+    const cmp=isCompact(),nCh=cmp?(hn?0:1):2;
+    const chips=ev.slice(0,nCh).map(e=>'<em class="c'+cOf(e)+'">'+esc(e.text)+'</em>').join('')+(!cmp&&ev.length>nCh?'<span class="more">+'+(ev.length-nCh)+'</span>':'');
+    const more=cmp&&ev.length>nCh?'<span class="cmore">+'+(ev.length-nCh)+'</span>':'';
     const td=it.length?'<span class="td'+(dn===it.length?' all':'')+'">'+SMALLCHECK+dn+'/'+it.length+'<span>&nbsp;할 일</span></span>':'';
-    g+='<button class="'+cls+'" data-k="'+k+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일, 일정 '+ev.length+'개, 할 일 '+it.length+'개'+(hn?', '+hn:'')+'"><span class="n">'+d.getDate()+'</span>'+(hn?'<span class="hn">'+hn+'</span>':'')+'<span class="evs">'+chips+'</span>'+td+(S.memos[k]?MEMOICON:'')+'</button>';
+    g+='<button class="'+cls+'" data-k="'+k+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일, 일정 '+ev.length+'개, 할 일 '+it.length+'개'+(hn?', '+hn:'')+'"><span class="n">'+d.getDate()+'</span>'+(hn?'<span class="hn">'+hn+'</span>':'')+'<span class="evs">'+chips+'</span>'+td+more+(S.memos[k]?MEMOICON:'')+'</button>';
   }
   $('grid').innerHTML=g;
   if(formYm!==ym){formYm=ym;$('mDate').value=monthOf(tk)===ym?tk:ym}
@@ -710,19 +740,17 @@ const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function renderToday(){
   const tk=todayK(),d=parse(tk),hn=holOf(tk);
   const ev=eventsFor(tk),items=itemsFor(tk),done=items.filter(x=>x.done).length,left=items.filter(x=>!x.done);
-  const up=S.events.filter(e=>e.date>tk).sort((a,b)=>a.date.localeCompare(b.date)||byTime(a,b)).slice(0,3);
   let h='<div class="tdh"><button class="tdt" data-go="'+tk+'" aria-label="오늘 화면 열기"><b>오늘</b><span>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일</span>'+(hn?'<em>'+esc(hn)+'</em>':'')+'</button>'
     +'<button class="ic fold'+(fold?' on':'')+'" id="foldBtn" aria-label="'+(fold?'펼치기':'접기')+'" aria-expanded="'+(!fold)+'">'+CHEV+'</button></div>';
   if(fold){
-    h+='<div class="sum">일정 '+ev.length+'개 · 할 일 '+done+'/'+items.length+' 완료'+(up[0]?' · 다음: '+esc(up[0].text):'')+'</div>';
+    h+='<div class="sum">일정 '+ev.length+'개 · 할 일 '+done+'/'+items.length+' 완료'+'</div>';
   }else{
-    const evH=ev.length?ev.map(e=>'<button class="tr c'+cOf(e)+'" data-go="'+tk+'"><span class="t">'+esc(e.time||'종일')+'</span><i class="dot"></i><span class="x">'+esc(e.text)+(e.place?' <span class="p">· '+esc(e.place)+'</span>':'')+'</span></button>').join(''):'<div class="tnone">오늘은 일정이 없어요</div>';
-    const tdH=items.length?(left.slice(0,4).map(x=>'<div class="tr"><button class="tck" data-tt="'+x.kind+':'+esc(x.id)+'" aria-label="완료 체크: '+esc(x.text)+'"><span></span></button><span class="x'+(x.pri?' pr':'')+'">'+esc(x.text)+'</span>'+(x.time?'<span class="t r">'+esc(x.time)+'</span>':'')+'</div>').join('')
-      +(left.length>4?'<button class="tmore" data-go="'+tk+'">+'+(left.length-4)+'개 더 보기</button>':'')
+    const cmp=isCompact(),maxR=cmp?3:4;
+    const evH=ev.length?ev.slice(0,maxR).map(e=>'<button class="tr c'+cOf(e)+'" data-go="'+tk+'"><span class="t">'+esc(e.time||'종일')+'</span><i class="dot"></i><span class="x">'+esc(e.text)+(e.place?' <span class="p">· '+esc(e.place)+'</span>':'')+'</span></button>').join('')+(ev.length>maxR?'<button class="tmore" data-go="'+tk+'">+'+(ev.length-maxR)+'개 더 보기</button>':''):'<div class="tnone">오늘은 일정이 없어요</div>';
+    const tdH=items.length?(left.slice(0,maxR).map(x=>'<div class="tr"><button class="tck" data-tt="'+x.kind+':'+esc(x.id)+'" aria-label="완료 체크: '+esc(x.text)+'"><span></span></button><span class="x'+(x.pri?' pr':'')+'">'+esc(x.text)+'</span>'+(x.time?'<span class="t r">'+esc(x.time)+'</span>':'')+'</div>').join('')
+      +(left.length>maxR?'<button class="tmore" data-go="'+tk+'">+'+(left.length-maxR)+'개 더 보기</button>':'')
       +(left.length===0?'<div class="tnone">오늘 할 일을 모두 끝냈어요</div>':'')):'<div class="tnone">오늘 할 일이 없어요</div>';
-    const upH=up.length?up.map(e=>{const ed=parse(e.date),n=Math.round((ed-d)/864e5);return '<button class="tr c'+cOf(e)+'" data-go="'+esc(e.date)+'"><span class="dd">D-'+n+'</span><span class="t">'+(ed.getMonth()+1)+'/'+ed.getDate()+' '+WD[ed.getDay()]+'</span><i class="dot"></i><span class="x">'+esc(e.text)+'</span></button>'}).join(''):'<div class="tnone">앞으로 잡힌 일정이 없어요</div>';
-    h+='<div class="tdg"><section><h3>오늘 일정</h3>'+evH+'</section><section><h3>할 일 <small>'+done+' / '+items.length+' 완료</small></h3><div class="tbar"><i style="width:'+(items.length?done/items.length*100:0)+'%"></i></div>'+tdH+'</section></div>'
-      +'<section class="tdu"><h3>다가오는 일정</h3>'+upH+'</section>';
+    h+='<div class="tdg"><section><h3>오늘 일정</h3>'+evH+'</section><section><h3>할 일 <small>'+done+' / '+items.length+' 완료</small></h3><div class="tbar"><i style="width:'+(items.length?done/items.length*100:0)+'%"></i></div>'+tdH+'</section></div>';
   }
   $('todayCard').innerHTML=h;
 }
@@ -799,6 +827,7 @@ $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{awai
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 render();
+{let rw=isCompact();addEventListener('resize',()=>{const c=isCompact();if(c!==rw){rw=c;render()}})}
 }
 </script>
 </body>
