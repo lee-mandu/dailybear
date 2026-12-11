@@ -141,7 +141,7 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
 .plc{grid-column:1/-1;width:100%;border-radius:14px}
-.plc svg,.plink svg,.apl svg{width:16px;height:16px;flex:none;color:var(--acct)}
+.opt>svg,.plink svg,.apl svg{width:16px;height:16px;flex:none;color:var(--acct)}
 .add .plc input[type=text]{flex:1;border:0;border-radius:0;background:transparent;font-size:16px;height:40px;min-width:0;padding:0}
 .plink{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:14px;color:var(--mute);text-decoration:none;width:fit-content;max-width:100%}
 .plink:hover{color:var(--acct);text-decoration:underline}
@@ -279,8 +279,8 @@ form.pick .go{height:44px}
       <input type="text" id="mTxt" placeholder="예: 친구 약속" aria-label="일정 이름" maxlength="120">
       <button class="go red" type="submit">저장</button>
       <div class="opts">
-        <label class="opt">날짜 <input type="date" id="mDate" aria-label="날짜"></label>
-        <span class="opt tp" data-for="mTime">시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="mTime"></span>
+        <label class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜 <input type="date" id="mDate" aria-label="날짜"></label>
+        <span class="opt tp" data-for="mTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="mTime"></span>
       </div>
       <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="mCps" role="radiogroup" aria-label="분류 색"></div>
@@ -297,7 +297,7 @@ form.pick .go{height:44px}
     <form class="add" id="evAddD" autocomplete="off">
       <input type="text" id="dEvTxt" placeholder="이 날의 일정 추가 (예: 친구 약속)" aria-label="일정 이름" maxlength="120">
       <button class="go red" type="submit">저장</button>
-      <div class="opts"><span class="opt tp" data-for="dEvTime">시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="dEvTime"></span></div>
+      <div class="opts"><span class="opt tp" data-for="dEvTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="dEvTime"></span></div>
       <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="dCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
@@ -310,7 +310,7 @@ form.pick .go{height:44px}
       <input type="text" id="txt" placeholder="할 일 추가 (예: 책 반납하기)" aria-label="할 일" maxlength="200">
       <button class="go" type="submit">추가</button>
       <div class="opts">
-        <span class="opt tp" data-for="time">시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="time"></span>
+        <span class="opt tp" data-for="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="time"></span>
         <label class="opt"><input type="checkbox" id="pri"> 중요</label>
         <label class="opt"><input type="checkbox" id="rep"> 매일 반복</label>
       </div>
@@ -326,7 +326,7 @@ form.pick .go{height:44px}
 
     <h2 id="dmTitle">일별 메모</h2>
     <form class="pick" id="dmAdd">
-      <label class="opt">날짜 <input type="date" id="dmDate" aria-label="메모할 날짜"></label>
+      <label class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜 <input type="date" id="dmDate" aria-label="메모할 날짜"></label>
       <button class="go" type="submit">이 날 메모 쓰기</button>
     </form>
     <div id="dmList"></div>
