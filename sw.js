@@ -1,4 +1,4 @@
-const CACHE = 'haru-v13';
+const CACHE = 'haru-v14';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,8 +17,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const same = new URL(req.url).origin === location.origin;
   e.respondWith(
-    fetch(req)
+    // 같은 사이트 파일은 브라우저 캐시를 건너뛰고 항상 최신 버전을 확인
+    (same ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then(res => {
         if (res.ok && new URL(req.url).origin === location.origin) {
           const copy = res.clone();
