@@ -140,6 +140,14 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+#list .it{grid-template-columns:26px 44px 52px minmax(0,1fr) auto}
+#list .it.nt .tm{display:none}#list .it.nt .tx{grid-column:span 2}
+.grip{width:26px;height:44px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;opacity:.7}
+.grip:hover{opacity:1}.grip svg{width:16px;height:16px}
+.it.drag{position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:12px;opacity:.97}
+.it.drag .grip{cursor:grabbing;opacity:1;color:var(--acct)}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+@media(max-width:420px){#list .it{grid-template-columns:24px 40px 46px minmax(0,1fr) auto}}
 /* 오늘 한눈에 */
 .glance{margin:16px 0 2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px 12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .tdh{display:flex;align-items:center;gap:6px}
@@ -421,7 +429,7 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v16</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v17</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
@@ -435,7 +443,7 @@ form.pick .go{height:44px}
 const K='haru-todo-v1';
 const OLDN='개인,업무,약속,가족,건강,공부,기념일,중요';
 const DEFN=['','','','','','','',''];
-let S={tasks:[],routines:[],rdone:{},events:[],names:DEFN.slice(),hide:[],lastC:0,memos:{},mmemos:{}};
+let S={tasks:[],routines:[],rdone:{},events:[],names:DEFN.slice(),hide:[],lastC:0,memos:{},mmemos:{},order:{}};
 const strMap=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if(typeof o[k]==='string'&&o[k].trim()&&/^\d{4}-\d{2}(-\d{2})?$/.test(k))r[k]=o[k];return r};
 const norm=p=>({tasks:Array.isArray(p.tasks)?p.tasks.filter(x=>x&&typeof x.text==='string'&&typeof x.date==='string'):[],
   routines:Array.isArray(p.routines)?p.routines.filter(x=>x&&typeof x.text==='string'):[],
@@ -444,7 +452,8 @@ const norm=p=>({tasks:Array.isArray(p.tasks)?p.tasks.filter(x=>x&&typeof x.text=
   names:Array.isArray(p.names)&&p.names.length===8&&p.names.join(',')!==OLDN?p.names.map(x=>String(x||'').slice(0,12)):DEFN.slice(),
   hide:Array.isArray(p.hide)?p.hide.filter(n=>Number.isInteger(n)&&n>=0&&n<8):[],
   lastC:Number.isInteger(p.lastC)&&p.lastC>=0&&p.lastC<8?p.lastC:0,
-  memos:strMap(p.memos),mmemos:strMap(p.mmemos)});
+  memos:strMap(p.memos),mmemos:strMap(p.mmemos),order:ordMap(p.order)});
+function ordMap(o){const r={};if(o&&typeof o==='object')for(const k in o)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k]))r[k]=o[k].filter(x=>typeof x==='string').slice(0,500);return r}
 const cOf=e=>Number.isInteger(e.c)&&e.c>=0&&e.c<8?e.c:0;
 const catName=i=>S.names[i]||'';
 const catLabel=i=>catName(i)||(i+1)+'번 색';
@@ -469,6 +478,7 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const MEMOICON='<svg class="mm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/></svg>';
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 const isCompact=()=>matchMedia('(max-width:560px)').matches;
+const GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const SMALLCHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* 대한민국 공휴일 (관공서 공휴일 기준, 우주항공청 월력요항) */
@@ -492,7 +502,8 @@ const eventsFor=k=>S.events.filter(x=>x.date===k).sort(byTime);
 function itemsFor(k){
   const t=S.tasks.filter(x=>x.date===k).map(x=>({...x,kind:'t'}));
   const r=S.routines.filter(x=>x.from<=k).map(x=>({...x,kind:'r',done:!!S.rdone[k+'|'+x.id]}));
-  return [...r,...t].sort((a,b)=>(a.done-b.done)||((a.time?0:1)-(b.time?0:1))||(a.time||'').localeCompare(b.time||'')||((b.pri?1:0)-(a.pri?1:0))||(a.created||0)-(b.created||0));
+  const ord=(S.order&&S.order[k])||[],ix=x=>{const i=ord.indexOf(x.kind+':'+x.id);return i<0?1e9:i};
+  return [...r,...t].sort((a,b)=>(ix(a)-ix(b))||((a.time?0:1)-(b.time?0:1))||(a.time||'').localeCompare(b.time||'')||((b.pri?1:0)-(a.pri?1:0))||(a.created||0)-(b.created||0));
 }
 
 function render(){
@@ -549,7 +560,7 @@ function itemRow(x,isEv){
     return '<li class="it ev c'+c+'" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+eb+'</div>'+acts+'</li>';
   }
   if(false)return '<li class="it ev" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
-  return '<li class="it'+(x.done?' done':'')+(x.pri?' pri':'')+'" data-id="'+esc(id)+'"><button class="ck" data-a="tog" role="checkbox" aria-checked="'+(x.done?'true':'false')+'" aria-label="완료 체크"><span>'+CHECK+'</span></button><span class="tm">'+esc(x.time||'')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
+  return '<li class="it'+(x.done?' done':'')+(x.pri?' pri':'')+(x.time?'':' nt')+'" data-id="'+esc(id)+'"><button class="grip" aria-label="끌어서 순서 바꾸기" tabindex="-1">'+GRIP+'</button><button class="ck" data-a="tog" role="checkbox" aria-checked="'+(x.done?'true':'false')+'" aria-label="완료 체크"><span>'+CHECK+'</span></button><span class="tm">'+esc(x.time||'')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
 }
 
 function renderDay(){
@@ -694,6 +705,31 @@ for(const L of [$('list'),$('evList')]){
     if(ev.key==='Escape'){ev.stopPropagation();editing=null;render()}
   });
   L.addEventListener('focusout',ev=>{if(ev.target.id==='edin'||ev.target.id==='edpl')setTimeout(()=>{const a=document.activeElement?.id;if(editing&&a!=='edin'&&a!=='edpl')commitEdit()},120)});
+}
+
+/* 할 일 끌어서 순서 바꾸기 */
+{
+  let D=null;const L=$('list');
+  L.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('.grip');if(!g||editing)return;
+    e.preventDefault();const li=g.closest('.it');
+    D={li,y0:e.clientY,g};li.classList.add('drag');document.body.classList.add('dragging');
+    try{g.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  L.addEventListener('pointermove',e=>{
+    if(!D)return;e.preventDefault();
+    let dy=e.clientY-D.y0;
+    const nx=D.li.nextElementSibling,pv=D.li.previousElementSibling;
+    if(nx&&nx.classList.contains('it')&&dy>nx.offsetHeight/2){nx.after(D.li);D.y0+=nx.offsetHeight;dy=e.clientY-D.y0}
+    else if(pv&&pv.classList.contains('it')&&dy<-pv.offsetHeight/2){pv.before(D.li);D.y0-=pv.offsetHeight;dy=e.clientY-D.y0}
+    D.li.style.transform='translateY('+dy+'px)';
+  });
+  const end=()=>{
+    if(!D)return;
+    D.li.classList.remove('drag');D.li.style.transform='';document.body.classList.remove('dragging');
+    S.order[sel]=[...L.querySelectorAll('.it')].map(x=>x.dataset.id);D=null;save();render();
+  };
+  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end);
 }
 
 /* 이동 */
