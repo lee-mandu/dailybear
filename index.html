@@ -140,6 +140,19 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+.plc{flex-wrap:wrap;transition:background .15s,border-color .15s}
+.plc.picked{background:var(--soft);border-color:var(--acct)}
+.plc.picked input{font-weight:700}
+.plcx{display:none;border:0;background:transparent;color:var(--mute);width:32px;height:32px;font-size:20px;line-height:1;margin-inline-end:-6px;border-radius:50%;place-items:center}
+.plcx:hover{background:var(--line);color:var(--ink)}
+.plc.picked .plcx{display:grid}
+.plcok,.edpa{display:none}
+.plc.picked .plcok{display:flex;flex-basis:100%;align-items:center;gap:5px;font-size:12px;color:var(--acct);padding:0 0 8px 22px;min-width:0}
+.edpa:not(:empty){display:flex;align-items:center;gap:5px;font-size:12px;color:var(--acct);margin-top:4px;min-width:0}
+.plcok svg,.edpa svg{width:13px;height:13px;flex:none}
+.plcok b,.edpa b{font-weight:700;white-space:nowrap}
+.plcok span,.edpa span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.edpl.picked{background:var(--soft);border-color:var(--acct);font-weight:700}
 .plc input:focus-visible{outline:none}.plc:focus-within{outline:2px solid var(--acct);outline-offset:1px}
 .ac{position:fixed;z-index:30;list-style:none;margin:0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.16);max-height:280px;overflow:auto}
 .ac li{display:grid;gap:1px;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:44px}
@@ -366,7 +379,7 @@ form.pick .go{height:44px}
         <label class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜 <input type="date" id="mDate" aria-label="날짜"></label>
         <span class="opt tp" data-for="mTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="mTime"></span>
       </div>
-      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"></label>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"><button type="button" class="plcx" aria-label="선택한 장소 지우기">×</button><span class="plcok" aria-live="polite"></span></label>
       <div class="cps" id="mCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -382,7 +395,7 @@ form.pick .go{height:44px}
       <input type="text" id="dEvTxt" placeholder="이 날의 일정 추가 (예: 친구 약속)" aria-label="일정 이름" maxlength="120">
       <button class="go red" type="submit">저장</button>
       <div class="opts"><span class="opt tp" data-for="dEvTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="dEvTime"></span></div>
-      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"></label>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"><button type="button" class="plcx" aria-label="선택한 장소 지우기">×</button><span class="plcok" aria-live="polite"></span></label>
       <div class="cps" id="dCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -446,7 +459,7 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v20</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v21</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
@@ -575,7 +588,7 @@ function itemRow(x,isEv){
     const pl=typeof x.place==='string'?x.place:'';
     const pa=typeof x.placeAddr==='string'?x.placeAddr:'';
     const plHtml=pl?'<a class="plink" href="https://map.naver.com/p/search/'+encodeURIComponent(pl)+'" target="_blank" rel="noopener">'+PIN+'<span class="pn">'+esc(pl)+'</span>'+(pa?'<span class="pa">'+esc(pa)+'</span>':'')+'</a>':'';
-    const eb=editing===id?body+'<input id="edpl" class="edpl acin" autocomplete="off" data-pick="'+esc(pl)+'" data-addr="'+esc(x.placeAddr||'')+'" value="'+esc(pl)+'" maxlength="80" placeholder="장소 (선택)" aria-label="장소 수정"><div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'')+plHtml;
+    const eb=editing===id?body+'<input id="edpl" class="edpl acin" autocomplete="off" '+(pa?'data-pick="'+esc(pl)+'" data-addr="'+esc(pa)+'"':'')+' value="'+esc(pl)+'" maxlength="80" placeholder="장소 (선택)" aria-label="장소 수정"><div class="edpa" aria-live="polite"></div><div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'')+plHtml;
     return '<li class="it ev c'+c+'" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+eb+'</div>'+acts+'</li>';
   }
   if(false)return '<li class="it ev" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
@@ -599,7 +612,7 @@ function renderDay(){
   $('carry').classList.toggle('on',over.length>0);
   $('carry').textContent='지난 날 못 끝낸 할 일 '+over.length+'개 → 오늘로 가져오기';
   $('list').innerHTML=items.length?items.map(x=>itemRow(x,false)).join(''):'<li class="empty">아직 할 일이 없어요. 아래에 적어 보세요.</li>';
-  if(editing){const e=$('edin');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+  if(editing){const e=$('edin');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}plcUpdate($('edpl'))}
   if($('dMemo').dataset.k!==sel){$('dMemo').dataset.k=sel;$('dMemo').value=S.memos[sel]||'';$('dMemoSt').textContent=''}
   requestAnimationFrame(()=>grow($('dMemo')));
 }
@@ -768,7 +781,20 @@ function kakaoPS(){
   return kReady;
 }
 const addrOf=t=>t&&t.dataset.pick&&t.dataset.pick===t.value.trim()?(t.dataset.addr||''):'';
-function clearPlace(t){t.value='';delete t.dataset.pick;delete t.dataset.addr}
+function clearPlace(t){t.value='';delete t.dataset.pick;delete t.dataset.addr;plcUpdate(t)}
+const OKSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function plcUpdate(t){
+  if(!t)return;
+  const ok=!!(t.dataset.pick&&t.dataset.pick===t.value.trim());
+  const msg=ok?OKSVG+'<b>선택됨</b><span>'+esc(t.dataset.addr||'')+'</span>':'';
+  const lb=t.closest('.plc');
+  if(lb){lb.classList.toggle('picked',ok);lb.querySelector('.plcok').innerHTML=msg}
+  if(t.id==='edpl'){t.classList.toggle('picked',ok);const o=t.nextElementSibling;if(o&&o.classList.contains('edpa'))o.innerHTML=msg}
+}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('.plcx');if(!x)return;
+  e.preventDefault();const t=x.closest('.plc').querySelector('input');clearPlace(t);t.focus();
+});
 const AC={input:null,items:[],idx:-1,seq:0,t:null};
 function acClose(){$('ac').hidden=true;AC.items=[];AC.idx=-1}
 function acPos(){
@@ -785,7 +811,7 @@ function acRender(){
 function acPick(i){
   const p=AC.items[i],t=AC.input;if(!p||!t)return;
   t.value=p.place_name;t.dataset.pick=p.place_name;t.dataset.addr=p.road_address_name||p.address_name||'';
-  acClose();t.focus();
+  acClose();plcUpdate(t);t.focus();
 }
 function acSearch(t,q){
   const my=++AC.seq;
@@ -799,6 +825,7 @@ function acSearch(t,q){
 }
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.classList||!t.classList.contains('acin'))return;
+  plcUpdate(t);
   const q=t.value.trim();clearTimeout(AC.t);
   if(!q||!KAKAO_KEY){acClose();return}
   AC.t=setTimeout(()=>acSearch(t,q),250);
