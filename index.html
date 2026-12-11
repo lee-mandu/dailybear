@@ -140,6 +140,14 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+.plc input:focus-visible{outline:none}.plc:focus-within{outline:2px solid var(--acct);outline-offset:1px}
+.ac{position:fixed;z-index:30;list-style:none;margin:0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.16);max-height:280px;overflow:auto}
+.ac li{display:grid;gap:1px;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+.ac li.on,.ac li:hover{background:var(--soft)}
+.ac b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plink{flex-wrap:wrap;column-gap:6px}
+.plink .pa{flex-basis:100%;padding-inline-start:20px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctop{display:flex;align-items:center;gap:3px;min-width:0}
 .ctop .td{margin:0 0 0 auto}
 .ctop .mm{position:static;flex:none;width:13px;height:13px}
@@ -358,7 +366,7 @@ form.pick .go{height:44px}
         <label class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜 <input type="date" id="mDate" aria-label="날짜"></label>
         <span class="opt tp" data-for="mTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="mTime"></span>
       </div>
-      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="mPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="mCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -374,7 +382,7 @@ form.pick .go{height:44px}
       <input type="text" id="dEvTxt" placeholder="이 날의 일정 추가 (예: 친구 약속)" aria-label="일정 이름" maxlength="120">
       <button class="go red" type="submit">저장</button>
       <div class="opts"><span class="opt tp" data-for="dEvTime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>시간 <select class="th" aria-label="시"></select><select class="tmn" aria-label="분" disabled></select><input type="hidden" id="dEvTime"></span></div>
-      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" placeholder="예: 강남역 2번 출구 (선택)" maxlength="80" aria-label="장소"></label>
+      <label class="opt plc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소 <input type="text" id="dPlace" class="acin" autocomplete="off" placeholder="가게·장소 이름 (선택)" maxlength="80" aria-label="장소"></label>
       <div class="cps" id="dCps" role="radiogroup" aria-label="분류 색"></div>
     </form>
 
@@ -438,13 +446,14 @@ form.pick .go{height:44px}
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">백업 불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
   </details>
-  <div class="foot">Daily Bear <span id="ver">v18</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
+  <div class="foot">Daily Bear <span id="ver">v19</span> · 달력에서 날짜를 누르면 그날의 할 일과 메모를 적을 수 있어요. ← → 키로 이동, Esc로 달력으로 돌아갑니다.</div>
 </main>
 
 <nav class="tabs" id="tabs" aria-label="화면 전환">
   <button data-t="cal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력</button>
   <button data-t="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 16h5"/></svg>메모</button>
 </nav>
+<ul class="ac" id="ac" role="listbox" aria-label="장소 검색 결과" hidden></ul>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tbtn">되돌리기</button></div>
 
 <script>
@@ -564,8 +573,9 @@ function itemRow(x,isEv){
   if(isEv){
     const c=cOf(x);
     const pl=typeof x.place==='string'?x.place:'';
-    const plHtml=pl?'<a class="plink" href="https://map.naver.com/p/search/'+encodeURIComponent(pl)+'" target="_blank" rel="noopener">'+PIN+esc(pl)+'</a>':'';
-    const eb=editing===id?body+'<input id="edpl" class="edpl" value="'+esc(pl)+'" maxlength="80" placeholder="장소 (선택)" aria-label="장소 수정"><div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'')+plHtml;
+    const pa=typeof x.placeAddr==='string'?x.placeAddr:'';
+    const plHtml=pl?'<a class="plink" href="https://map.naver.com/p/search/'+encodeURIComponent(pl)+'" target="_blank" rel="noopener">'+PIN+'<span class="pn">'+esc(pl)+'</span>'+(pa?'<span class="pa">'+esc(pa)+'</span>':'')+'</a>':'';
+    const eb=editing===id?body+'<input id="edpl" class="edpl acin" autocomplete="off" data-pick="'+esc(pl)+'" data-addr="'+esc(x.placeAddr||'')+'" value="'+esc(pl)+'" maxlength="80" placeholder="장소 (선택)" aria-label="장소 수정"><div class="edc">'+DEFN.map((_,i)=>'<button class="c'+i+(i===c?' on':'')+'" data-a="col" data-c="'+i+'" aria-label="'+esc(catLabel(i))+'"></button>').join('')+'</div>':body+(catName(c)?'<small class="cat">'+esc(catName(c))+'</small>':'')+plHtml;
     return '<li class="it ev c'+c+'" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+eb+'</div>'+acts+'</li>';
   }
   if(false)return '<li class="it ev" data-id="'+esc(id)+'"><i class="flag"></i><span class="tm'+(x.time?'':' allday')+'">'+esc(x.time||'종일')+'</span><div class="tx">'+body+'</div>'+acts+'</li>';
@@ -604,7 +614,7 @@ function commitEdit(){
   const e=$('edin');if(!e||!editing)return;
   const{obj}=find(editing),v=e.value.trim();
   if(obj&&v)obj.text=v;
-  const p=$('edpl');if(obj&&p)obj.place=p.value.trim();
+  const p=$('edpl');if(obj&&p){obj.place=p.value.trim();obj.placeAddr=addrOf(p)}
   editing=null;save();render();
 }
 function openDay(k){sel=k;ym=monthOf(k);editing=null;view='day';render();scrollTo(0,0)}
@@ -659,8 +669,8 @@ $('evAddM').addEventListener('submit',ev=>{
   const text=$('mTxt').value.trim(),date=$('mDate').value;
   if(!text){$('mTxt').focus();return}if(!date){$('mDate').focus();return}
   const c=pickC('mCps');S.lastC=c;
-  S.events.push({id:uid(),date,text,time:$('mTime').value||'',place:$('mPlace').value.trim(),c,created:Date.now()});renderPickers();
-  $('mTxt').value='';$('mPlace').value='';resetTime('mTime');save();
+  S.events.push({id:uid(),date,text,time:$('mTime').value||'',place:$('mPlace').value.trim(),placeAddr:addrOf($('mPlace')),c,created:Date.now()});renderPickers();
+  $('mTxt').value='';clearPlace($('mPlace'));resetTime('mTime');save();
   if(monthOf(date)!==ym){ym=monthOf(date);formYm=ym;$('mDate').value=date}
   render();const d=parse(date);toast((d.getMonth()+1)+'월 '+d.getDate()+'일에 저장했어요');
 });
@@ -668,8 +678,8 @@ $('evAddD').addEventListener('submit',ev=>{
   ev.preventDefault();
   const text=$('dEvTxt').value.trim();if(!text){$('dEvTxt').focus();return}
   const c=pickC('dCps');S.lastC=c;
-  S.events.push({id:uid(),date:sel,text,time:$('dEvTime').value||'',place:$('dPlace').value.trim(),c,created:Date.now()});renderPickers();
-  $('dEvTxt').value='';$('dPlace').value='';resetTime('dEvTime');save();render();
+  S.events.push({id:uid(),date:sel,text,time:$('dEvTime').value||'',place:$('dPlace').value.trim(),placeAddr:addrOf($('dPlace')),c,created:Date.now()});renderPickers();
+  $('dEvTxt').value='';clearPlace($('dPlace'));resetTime('dEvTime');save();render();
 });
 /* 할 일 추가 */
 $('add').addEventListener('submit',ev=>{
@@ -688,7 +698,7 @@ function onListClick(ev){
   const a=b.dataset.a;
   if(a==='col'){
     const e=$('edin');if(e&&e.value.trim())obj.text=e.value.trim();
-    const p=$('edpl');if(p)obj.place=p.value.trim();
+    const p=$('edpl');if(p){obj.place=p.value.trim();obj.placeAddr=addrOf(p)}
     obj.c=+b.dataset.c;S.lastC=obj.c;save();render();renderPickers();return;
   }
   if(a==='tog'){
@@ -740,6 +750,69 @@ for(const L of [$('list'),$('evList')]){
   };
   L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end);
 }
+
+/* 장소 자동완성 (카카오맵 키워드 검색) */
+const KAKAO_KEY=''; // 카카오 JavaScript 키 (https://lee-mandu.github.io 도메인에서만 작동)
+let kReady=null;
+function kakaoPS(){
+  if(!KAKAO_KEY)return Promise.reject(new Error('no key'));
+  if(kReady)return kReady;
+  kReady=new Promise((res,rej)=>{
+    if(window.kakao&&kakao.maps&&kakao.maps.services){res(new kakao.maps.services.Places());return}
+    const sc=document.createElement('script');
+    sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services';
+    sc.onload=()=>{try{kakao.maps.load(()=>res(new kakao.maps.services.Places()))}catch(e){kReady=null;rej(e)}};
+    sc.onerror=()=>{kReady=null;sc.remove();rej(new Error('load'))};
+    document.head.appendChild(sc);
+  });
+  return kReady;
+}
+const addrOf=t=>t&&t.dataset.pick&&t.dataset.pick===t.value.trim()?(t.dataset.addr||''):'';
+function clearPlace(t){t.value='';delete t.dataset.pick;delete t.dataset.addr}
+const AC={input:null,items:[],idx:-1,seq:0,t:null};
+function acClose(){$('ac').hidden=true;AC.items=[];AC.idx=-1}
+function acPos(){
+  if(!AC.input||$('ac').hidden)return;
+  const r=(AC.input.closest('label')||AC.input).getBoundingClientRect(),ul=$('ac');
+  ul.style.left=Math.max(8,r.left)+'px';ul.style.width=Math.min(r.width,innerWidth-16)+'px';
+  const below=innerHeight-r.bottom;
+  if(below<220&&r.top>below){ul.style.top='';ul.style.bottom=(innerHeight-r.top+4)+'px'}else{ul.style.bottom='';ul.style.top=(r.bottom+4)+'px'}
+}
+function acRender(){
+  $('ac').innerHTML=AC.items.map((p,i)=>'<li role="option" data-i="'+i+'" class="'+(i===AC.idx?'on':'')+'" aria-selected="'+(i===AC.idx)+'"><b>'+esc(p.place_name)+'</b><small>'+esc(p.road_address_name||p.address_name||'')+(p.category_group_name?' · '+esc(p.category_group_name):'')+'</small></li>').join('');
+  $('ac').hidden=false;acPos();
+}
+function acPick(i){
+  const p=AC.items[i],t=AC.input;if(!p||!t)return;
+  t.value=p.place_name;t.dataset.pick=p.place_name;t.dataset.addr=p.road_address_name||p.address_name||'';
+  acClose();t.focus();
+}
+function acSearch(t,q){
+  const my=++AC.seq;
+  kakaoPS().then(ps=>{
+    ps.keywordSearch(q,(data,status)=>{
+      if(my!==AC.seq||document.activeElement!==t)return;
+      if(status!==kakao.maps.services.Status.OK||!data||!data.length){acClose();return}
+      AC.input=t;AC.items=data.slice(0,6);AC.idx=-1;acRender();
+    },{size:6});
+  }).catch(()=>{});
+}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.classList||!t.classList.contains('acin'))return;
+  const q=t.value.trim();clearTimeout(AC.t);
+  if(!q||!KAKAO_KEY){acClose();return}
+  AC.t=setTimeout(()=>acSearch(t,q),250);
+});
+$('ac').addEventListener('pointerdown',e=>{e.preventDefault();const li=e.target.closest('li');if(li)acPick(+li.dataset.i)});
+document.addEventListener('keydown',e=>{
+  if($('ac').hidden||e.target!==AC.input)return;
+  if(e.key==='ArrowDown'){e.preventDefault();AC.idx=Math.min(AC.idx+1,AC.items.length-1);acRender()}
+  else if(e.key==='ArrowUp'){e.preventDefault();AC.idx=Math.max(AC.idx-1,0);acRender()}
+  else if(e.key==='Enter'&&AC.idx>=0){e.preventDefault();e.stopPropagation();acPick(AC.idx)}
+  else if(e.key==='Escape'){e.stopPropagation();acClose()}
+},true);
+document.addEventListener('focusout',e=>{if(e.target===AC.input)setTimeout(()=>{if(document.activeElement!==AC.input)acClose()},150)});
+addEventListener('scroll',acPos,true);addEventListener('resize',acPos);
 
 /* 이동 */
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b)openDay(b.dataset.k)});
