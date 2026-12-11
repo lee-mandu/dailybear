@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Daily Bear">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BB%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,6 +140,12 @@ details p{margin:6px 0 14px;color:var(--mute)}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 #installBtn{display:none}
+.cell.hol .n{color:var(--sun)}
+.cell.today.hol .n{color:var(--onacc)}
+.hn{font-size:13px;line-height:1.2;color:var(--sun);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-start:3px}
+.hx{color:var(--sun);font-weight:500}
+.dhol{display:block;font-style:normal;font-weight:700;font-size:15px;color:var(--sun);margin-top:2px}
+@media(max-width:560px){.hn{font-size:12px;padding-inline-start:1px}}
 .brand{font-weight:700;font-size:15px;margin-top:-6px;opacity:.85}
 .mm{position:absolute;top:7px;right:6px;width:14px;height:14px;color:var(--mute)}
 /* 메모 */
@@ -242,7 +247,7 @@ form.pick .go{height:44px}
       <button class="nb back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backTx">달력</span></button>
       <div class="top">
         <div class="dnum" id="dNum">1</div>
-        <div class="meta"><b id="dRel"></b><span id="dMeta"></span></div>
+        <div class="meta"><b id="dRel"></b><span id="dMeta"></span><em class="dhol" id="dHol" hidden></em></div>
         <div class="nav">
           <button class="nb" id="dPrev" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="nb" id="dToday">오늘</button>
@@ -259,7 +264,7 @@ form.pick .go{height:44px}
     <div class="dow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
     <div class="grid" id="grid"></div>
     <div class="legend" id="legend"></div>
-    <p class="hint">색을 누르면 그 분류 일정을 달력에서 숨기거나 다시 보일 수 있어요. 분류 이름은 아래 '일정 분류 이름 정하기'에서 정해요.</p>
+    <p class="hint">빨간 날짜는 공휴일이에요. 색을 누르면 그 분류 일정을 달력에서 숨기거나 다시 보일 수 있어요. 분류 이름은 아래 '일정 분류 이름 정하기'에서 정해요.</p>
 
     <h2>주요 일정 추가</h2>
     <form class="add" id="evAddM" autocomplete="off">
@@ -395,6 +400,22 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const MEMOICON='<svg class="mm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/></svg>';
 const SMALLCHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+/* 대한민국 공휴일 (관공서 공휴일 기준, 우주항공청 월력요항) */
+const HOL={
+'2025-01-01':'신정','2025-01-27':'임시공휴일','2025-01-28':'설날','2025-01-29':'설날','2025-01-30':'설날','2025-03-01':'삼일절','2025-03-03':'대체공휴일',
+'2025-05-05':'어린이날·부처님오신날','2025-05-06':'대체공휴일','2025-06-03':'대통령선거일','2025-06-06':'현충일','2025-08-15':'광복절','2025-10-03':'개천절',
+'2025-10-05':'추석','2025-10-06':'추석','2025-10-07':'추석','2025-10-08':'대체공휴일','2025-10-09':'한글날','2025-12-25':'성탄절',
+'2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절',
+'2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일','2026-07-17':'제헌절',
+'2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-03':'개천절','2026-10-05':'대체공휴일',
+'2026-10-09':'한글날','2026-12-25':'성탄절',
+'2027-01-01':'신정','2027-02-06':'설날','2027-02-07':'설날','2027-02-08':'설날','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절',
+'2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일',
+'2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일',
+'2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+const HOLFIX={'01-01':'신정','03-01':'삼일절','05-01':'노동절','05-05':'어린이날','06-06':'현충일','07-17':'제헌절','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
+const holOf=k=>{const y=+k.slice(0,4);return y<=2027?(HOL[k]||''):(HOLFIX[k.slice(5)]||'')};
+
 const byTime=(a,b)=>((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')||(a.created||0)-(b.created||0);
 const eventsFor=k=>S.events.filter(x=>x.date===k).sort(byTime);
 function itemsFor(k){
@@ -418,17 +439,28 @@ function renderMonth(){
   const start=shift(ym,-lead);let g='';
   for(let i=0;i<rows*7;i++){
     const k=shift(start,i),d=parse(k),ev=eventsFor(k).filter(e=>!S.hide.includes(cOf(e))),it=itemsFor(k),dn=it.filter(x=>x.done).length;
-    const cls=['cell',d.getMonth()!==m?'out':'',k===tk?'today':'',d.getDay()===0?'sun':'',d.getDay()===6?'sat':''].join(' ');
+    const hn=holOf(k);
+    const cls=['cell',d.getMonth()!==m?'out':'',k===tk?'today':'',d.getDay()===0?'sun':'',d.getDay()===6?'sat':'',hn?'hol':''].join(' ');
     const chips=ev.slice(0,2).map(e=>'<em class="c'+cOf(e)+'">'+esc(e.text)+'</em>').join('')+(ev.length>2?'<span class="more">+'+(ev.length-2)+'</span>':'');
     const td=it.length?'<span class="td'+(dn===it.length?' all':'')+'">'+SMALLCHECK+dn+'/'+it.length+'<span>&nbsp;할 일</span></span>':'';
-    g+='<button class="'+cls+'" data-k="'+k+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일, 일정 '+ev.length+'개, 할 일 '+it.length+'개"><span class="n">'+d.getDate()+'</span><span class="evs">'+chips+'</span>'+td+(S.memos[k]?MEMOICON:'')+'</button>';
+    g+='<button class="'+cls+'" data-k="'+k+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일, 일정 '+ev.length+'개, 할 일 '+it.length+'개'+(hn?', '+hn:'')+'"><span class="n">'+d.getDate()+'</span>'+(hn?'<span class="hn">'+hn+'</span>':'')+'<span class="evs">'+chips+'</span>'+td+(S.memos[k]?MEMOICON:'')+'</button>';
   }
   $('grid').innerHTML=g;
   if(formYm!==ym){formYm=ym;$('mDate').value=monthOf(tk)===ym?tk:ym}
   $('legend').innerHTML=DEFN.map((_,i)=>'<button class="lg c'+i+(S.hide.includes(i)?' off':'')+'" data-c="'+i+'" aria-pressed="'+(S.hide.includes(i)?'false':'true')+'" aria-label="'+esc(catLabel(i))+'">'+esc(catName(i))+'</button>').join('');
   $('agTitle').textContent=(m+1)+'월 주요 일정';
   const pre=ym.slice(0,8),list=S.events.filter(e=>e.date.startsWith(pre)&&!S.hide.includes(cOf(e))).sort((a,b)=>a.date.localeCompare(b.date)||byTime(a,b));
-  $('agenda').innerHTML=list.length?list.map(e=>{const d=parse(e.date);return '<li><button data-k="'+esc(e.date)+'"><span class="ad">'+d.getDate()+'일<small>'+WD[d.getDay()]+'</small></span><span class="at">'+esc(e.time||'')+'</span><span class="ax c'+cOf(e)+'"><i class="dot"></i>'+esc(e.text)+'</span></button></li>'}).join(''):'<li class="none">이 달에 저장한 일정이 없어요. 위에서 날짜와 일정을 저장해 보세요.</li>';
+  const hrows=[];
+  for(let dd=1;dd<=days;dd++){
+    const k=pre+pad(dd),hn=holOf(k);if(!hn)continue;
+    const last=hrows[hrows.length-1];
+    if(last&&last.h===hn&&last.end===dd-1){last.end=dd;continue}
+    hrows.push({h:hn,start:dd,end:dd,k});
+  }
+  const items=[...hrows.map(r=>({k:r.k,o:0,html:'<li><button data-k="'+r.k+'" class="hrow"><span class="ad">'+(r.start===r.end?r.start+'일<small>'+WD[parse(r.k).getDay()]+'</small>':r.start+'–'+r.end+'일')+'</span><span class="at"></span><span class="ax hx">'+r.h+'</span></button></li>'})),
+    ...list.map(e=>{const d=parse(e.date);return{k:e.date,o:1,html:'<li><button data-k="'+esc(e.date)+'"><span class="ad">'+d.getDate()+'일<small>'+WD[d.getDay()]+'</small></span><span class="at">'+esc(e.time||'')+'</span><span class="ax c'+cOf(e)+'"><i class="dot"></i>'+esc(e.text)+'</span></button></li>'}})];
+  items.sort((a,b)=>a.k.localeCompare(b.k)||a.o-b.o);
+  $('agenda').innerHTML=items.length?items.map(x=>x.html).join(''):'<li class="none">이 달에 저장한 일정이 없어요. 위에서 날짜와 일정을 저장해 보세요.</li>';
 }
 
 function itemRow(x,isEv){
@@ -447,6 +479,7 @@ function itemRow(x,isEv){
 function renderDay(){
   const d=parse(sel),tk=todayK();
   $('dNum').textContent=d.getDate();
+  {const hn=holOf(sel);$('dHol').textContent=hn;$('dHol').hidden=!hn}
   $('dMeta').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · '+WD[d.getDay()]+'요일';
   $('backTx').textContent=(d.getMonth()+1)+'월 달력';
   const diff=Math.round((d-parse(tk))/864e5);
